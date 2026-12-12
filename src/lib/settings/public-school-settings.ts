@@ -69,15 +69,18 @@ export function resolvePublicSchoolSettings(record: SchoolSettingsRecord | null)
   const cmsContent = readCmsContent(record?.cmsContent);
   const contactContent = cmsContent.contact;
   const socialContent = cmsContent.social;
+  const name = nonEmpty(record?.schoolName, schoolConfig.name);
+  const address = addressValue(contactContent?.address || record?.address);
+  const mapQuery = encodeURIComponent(`${name}, ${address.formatted}`);
 
   return {
-    name: nonEmpty(record?.schoolName, schoolConfig.name),
+    name,
     tagline: nonEmpty(record?.tagline, schoolConfig.tagline),
     motto: nonEmpty(record?.motto, schoolConfig.motto),
     board: schoolConfig.board,
     medium: schoolConfig.medium,
     classes: schoolConfig.classes,
-    address: addressValue(contactContent?.address || record?.address),
+    address,
     contact: {
       primaryPhone: phoneValue(contactContent?.primaryPhone || record?.primaryPhone, schoolConfig.contact.primaryPhone),
       secondaryPhone: phoneValue(contactContent?.secondaryPhone || record?.secondaryPhone, schoolConfig.contact.secondaryPhone),
@@ -92,7 +95,10 @@ export function resolvePublicSchoolSettings(record: SchoolSettingsRecord | null)
     },
     location: {
       googleMapsUrl: safeHttpsUrl(contactContent?.googleMapsUrl || record?.googleMapsUrl, null),
-      googleMapsEmbedUrl: safeHttpsUrl(record?.googleMapsEmbedUrl, null),
+      googleMapsEmbedUrl: safeHttpsUrl(
+        record?.googleMapsEmbedUrl,
+        `https://www.google.com/maps?q=${mapQuery}&output=embed`,
+      ),
     },
     cmsContent,
     developerCredit: schoolConfig.developerCredit,
