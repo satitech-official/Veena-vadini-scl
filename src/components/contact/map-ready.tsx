@@ -28,7 +28,7 @@ export function MapReady({ className, settings, tone = "dark" }: MapReadyProps) 
   }
 
   return (
-    <div aria-label="Map location awaiting verified Google Maps connection" className={cn("map-ready-placeholder", isDark ? "map-ready-dark" : "map-ready-light", className)} role="img">
+    <div className={cn("map-ready-placeholder", isDark ? "map-ready-dark" : "map-ready-light", className)}>
       <div aria-hidden="true" className="map-ready-grid" />
       <div aria-hidden="true" className="map-ready-route map-ready-route-one" />
       <div aria-hidden="true" className="map-ready-route map-ready-route-two" />
@@ -39,10 +39,10 @@ export function MapReady({ className, settings, tone = "dark" }: MapReadyProps) 
         </div>
         <div className="max-w-[17rem] border-l border-current/25 pl-5">
           <p className={cn("font-display text-[clamp(2rem,3.8vw,4rem)] leading-[0.86] tracking-[-0.065em]", isDark ? "text-white" : "text-primary")}>
-            Map-ready.<br /><span className="text-gold">Verified soon.</span>
+            {settings.name}
           </p>
           <p className={cn("mt-4 text-sm leading-6", isDark ? "text-white/66" : "text-muted")}>
-            School location map will appear here once the verified Google Maps location is connected.
+            {settings.address.formatted}
           </p>
         </div>
       </div>
@@ -51,13 +51,12 @@ export function MapReady({ className, settings, tone = "dark" }: MapReadyProps) 
 }
 
 export function DirectionsAction({ className, settings }: { className?: string; settings: PublicSchoolSettings }) {
-  if (settings.location.googleMapsUrl) {
-    return (
-      <a className={className} href={settings.location.googleMapsUrl} rel="noreferrer" target="_blank">
-        Get Directions
-      </a>
-    );
-  }
+  const searchQuery = encodeURIComponent(`${settings.name}, ${settings.address.formatted}`);
+  const mapsUrl = settings.location.googleMapsUrl ?? `https://www.google.com/maps/search/?api=1&query=${searchQuery}`;
 
-  return <span aria-disabled="true" className={cn("directions-pending", className)}>Directions await verified map connection</span>;
+  return (
+    <a className={className} href={mapsUrl} rel="noreferrer" target="_blank">
+      {settings.location.googleMapsUrl ? "Get Directions" : "Find on Google Maps"}
+    </a>
+  );
 }

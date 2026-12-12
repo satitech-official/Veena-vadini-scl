@@ -1,4 +1,4 @@
-import { placeholderMedia } from "@/content/homepage";
+import { placeholderMedia, studentLifeMoments } from "@/content/homepage";
 
 export const internalPageFacts = {
   school: [
@@ -65,7 +65,7 @@ export const internalStudentLifeMoments = [
     number: "01",
     label: "Learning",
     description: "Everyday classroom experiences that make room for participation, questions, and shared understanding.",
-    media: placeholderMedia.classrooms,
+    media: { ...placeholderMedia.classrooms, asset: "/images/gallery/classroom-learning.webp", alt: "Students work at their desks during a lesson." },
   },
   {
     number: "02",
@@ -88,8 +88,8 @@ export const internalStudentLifeMoments = [
   {
     number: "05",
     label: "Cultural Activities",
-    description: "Opportunities for cultural expression in the rhythm of school life.",
-    media: placeholderMedia.activities,
+    description: "Students wear traditional outfits for a school celebration.",
+    media: studentLifeMoments[4].media,
   },
   {
     number: "06",
@@ -99,8 +99,8 @@ export const internalStudentLifeMoments = [
   },
   {
     number: "07",
-    label: "Competitions",
-    description: "Positive opportunities to participate, practise, and build confidence.",
-    media: placeholderMedia.studentLife,
+    label: "Achievements",
+    description: "Students celebrate their achievements with medals and a trophy.",
+    media: studentLifeMoments[6].media,
   },
 ] as const;

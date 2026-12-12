@@ -1,4 +1,4 @@
-import { gallerySeed, videoSeed } from "@/content/gallery/gallery-seed";
+import { curatedGallery, gallerySeed, videoSeed } from "@/content/gallery/gallery-seed";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { getSupabaseGalleryResult } from "@/lib/supabase/public-content";
 import type { PublicContentResult } from "@/lib/content/public-content-result";
@@ -24,7 +24,7 @@ function visiblePublished<T extends { order: number; status: string; visibility:
  */
 class LocalGalleryRepository implements GalleryRepository {
   async getGalleryItems() {
-    return visiblePublished(gallerySeed);
+    return [...curatedGallery, ...visiblePublished(gallerySeed)];
   }
 
   async getGalleryItemsByCategory(category: GalleryCategory) {
@@ -47,7 +47,7 @@ class LocalGalleryRepository implements GalleryRepository {
 
 class SupabaseGalleryRepository implements GalleryRepository {
   async getGalleryItems() {
-    return (await getSupabaseGalleryResult()).data.items;
+    return (await getGalleryContentResult()).records.items;
   }
 
   async getGalleryItemsByCategory(category: GalleryCategory) {
@@ -75,7 +75,10 @@ export const galleryRepository: GalleryRepository = isSupabaseConfigured()
 export async function getGalleryContentResult(): Promise<PublicContentResult<{ items: GalleryMediaItem[]; videos: GalleryVideo[] }>> {
   if (isSupabaseConfigured()) {
     const result = await getSupabaseGalleryResult();
-    return { records: result.data, hasLoadError: result.hasError };
+    return {
+      records: { items: [...curatedGallery, ...result.data.items], videos: result.data.videos },
+      hasLoadError: result.hasError,
+    };
   }
 
   const [items, videos] = await Promise.all([galleryRepository.getGalleryItems(), galleryRepository.getVideos()]);

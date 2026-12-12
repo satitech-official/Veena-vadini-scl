@@ -28,10 +28,6 @@ export function GalleryExplorer({ hasLoadError = false, items, videos }: Gallery
 
   const transition = reduceMotion ? { duration: 0 } : { duration: 0.42, ease: [0.22, 1, 0.36, 1] as const };
 
-  if (hasLoadError) {
-    return <section className="gallery-explorer-section bg-background py-20 sm:py-28 lg:py-36"><div className="mx-auto w-full max-w-[92rem] px-5 sm:px-8 lg:px-10"><div className="gallery-empty-state" role="status"><p className="type-eyebrow text-brand-red">Gallery</p><h2 className="mt-3 font-display text-[clamp(2.1rem,4vw,4rem)] leading-[0.88] tracking-[-0.06em] text-primary">The gallery is temporarily unavailable.</h2><p className="mt-4 max-w-md text-sm leading-6 text-muted">Please refresh this page and try again. No unpublished media is shown.</p></div></div></section>;
-  }
-
   return (
     <>
       <section className="gallery-explorer-section bg-background py-20 sm:py-28 lg:py-36" id="gallery-collection">
@@ -60,6 +56,10 @@ export function GalleryExplorer({ hasLoadError = false, items, videos }: Gallery
               </p>
             </div>
           </div>
+
+          {hasLoadError ? (
+            <p className="mt-6 text-sm text-muted" role="status">Some gallery items are temporarily unavailable.</p>
+          ) : null}
 
           {filteredItems.length > 0 ? (
             <div className="gallery-editorial-grid mt-10" id="gallery-results">
@@ -97,7 +97,7 @@ export function GalleryExplorer({ hasLoadError = false, items, videos }: Gallery
             <div className="gallery-empty-state mt-10" id="gallery-results">
               <p className="type-eyebrow text-brand-red">No approved media yet</p>
               <h2 className="mt-3 font-display text-[clamp(2.1rem,4vw,4rem)] leading-[0.88] tracking-[-0.06em] text-primary">This category is waiting<br />for its first moment.</h2>
-              <p className="mt-4 max-w-md text-sm leading-6 text-muted">No approved media is available in this category yet. Achievements will appear only after verified school material is supplied.</p>
+              <p className="mt-4 max-w-md text-sm leading-6 text-muted">Choose another category to see more school photographs.</p>
               <button className="gallery-reset-button mt-7" onClick={() => setActiveCategory("All")} type="button">View all gallery moments</button>
             </div>
           )}

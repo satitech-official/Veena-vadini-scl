@@ -108,7 +108,13 @@ export async function getSupabaseGalleryResult(): Promise<SupabasePublicResult<{
   if (!isSupabaseConfigured()) return { data: { items: [], videos: [] }, hasError: false };
   try {
     const supabase = await createServerSupabaseClient();
-    const { data, error } = await supabase.from("gallery_items").select("*").order("display_order", { ascending: true });
+    const { data, error } = await supabase
+      .from("gallery_items")
+      .select("*")
+      .eq("status", "published")
+      .eq("visibility", "public")
+      .eq("approved_for_public_use", true)
+      .order("display_order", { ascending: true });
     if (error || !data) return { data: { items: [], videos: [] }, hasError: true };
 
     const rows = data as GalleryRow[];

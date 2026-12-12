@@ -53,8 +53,8 @@ export const placeholderMedia = {
     label: "Creative activity moment",
     category: "Activities",
     description: "Students taking part in a hands-on school activity.",
-    asset: schoolPhotoData.activities,
-    alt: "Student taking part in a school activity at Veena Vadini Public School.",
+    asset: "/images/gallery/rakhi-craft.webp",
+    alt: "Students display their handmade rakhis.",
     objectPosition: "center",
   },
   studentLife: {
@@ -62,8 +62,8 @@ export const placeholderMedia = {
     label: "Student life moment",
     category: "Student Life",
     description: "Students celebrating and participating together at school.",
-    asset: schoolPhotoData.studentLife,
-    alt: "Veena Vadini Public School students during a school celebration.",
+    asset: "/images/gallery/flag-assembly.webp",
+    alt: "Students and staff gather around the tricolour on the school grounds.",
     objectPosition: "center",
   },
 } satisfies Record<string, PlaceholderMedia>;
@@ -282,7 +282,7 @@ export const studentLifeMoments = [
   { number: "02", label: "Art & Creativity", media: placeholderMedia.activities },
   { number: "03", label: "Sports", media: placeholderMedia.playground },
   { number: "04", label: "Celebrations", media: placeholderMedia.studentLife },
-  { number: "05", label: "Cultural Activities", media: placeholderMedia.activities },
+  { number: "05", label: "Cultural Activities", media: { ...placeholderMedia.activities, asset: "/images/gallery/cultural-dress.webp", alt: "Students in traditional outfits during a school celebration." } },
   { number: "06", label: "Teamwork", media: placeholderMedia.studentLife },
-  { number: "07", label: "Competitions", media: placeholderMedia.studentLife },
+  { number: "07", label: "Achievements", media: { ...placeholderMedia.studentLife, asset: "/images/gallery/student-awards.webp", alt: "Students display their medals and trophy." } },
 ] as const;

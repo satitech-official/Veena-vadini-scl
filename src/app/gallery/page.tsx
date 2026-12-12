@@ -3,7 +3,7 @@ import { createPageMetadata } from "@/config/site-metadata";
 
 export const metadata = createPageMetadata({
   title: "Gallery",
-  description: "A future-facing Veena Vadini Public School gallery. Current media frames are placeholders awaiting approved school photographs and videos.",
+  description: "Explore photographs of classroom learning, student activities, cultural celebrations and achievements at Veena Vadini Public School.",
   pathname: "/gallery",
 });
 

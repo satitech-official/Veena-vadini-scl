@@ -12,6 +12,108 @@ export const galleryMediaPaths = {
   videos: (fileName: string) => `/videos/${fileName}`,
 } as const;
 
+const curatedPhotos = [
+  {
+    slug: "flag-assembly",
+    title: "Flag Assembly",
+    caption: "Students and staff gather around the tricolour.",
+    category: "Celebrations",
+    layout: "dominant",
+    width: 1280,
+    height: 720,
+  },
+  {
+    slug: "classroom-learning",
+    title: "Classroom Learning",
+    caption: "Students work at their desks during a lesson.",
+    category: "Classroom",
+    layout: "landscape",
+    width: 1280,
+    height: 960,
+  },
+  {
+    slug: "rakhi-craft",
+    title: "Handmade Rakhis",
+    caption: "Students display their colourful handmade rakhis.",
+    category: "Activities",
+    layout: "portrait",
+    width: 720,
+    height: 1280,
+  },
+  {
+    slug: "cultural-dress",
+    title: "Traditional Attire",
+    caption: "Students wear traditional outfits for a school celebration.",
+    category: "Cultural Events",
+    layout: "wide",
+    width: 1280,
+    height: 720,
+  },
+  {
+    slug: "student-awards",
+    title: "Student Awards",
+    caption: "Students share their medals and trophy.",
+    category: "Achievements",
+    layout: "landscape",
+    width: 1280,
+    height: 960,
+  },
+  {
+    slug: "school-staff",
+    title: "Staff at the Campus",
+    caption: "School staff gather outside the school building.",
+    category: "Campus",
+    layout: "wide",
+    width: 1280,
+    height: 720,
+  },
+  {
+    slug: "raksha-bandhan",
+    title: "Raksha Bandhan",
+    caption: "Students tie rakhis during a classroom celebration.",
+    category: "Celebrations",
+    layout: "landscape",
+    width: 1280,
+    height: 720,
+  },
+  {
+    slug: "student-group",
+    title: "Together at School",
+    caption: "Students gather for a group photograph.",
+    category: "Students",
+    layout: "landscape",
+    width: 1280,
+    height: 960,
+  },
+  {
+    slug: "school-grounds",
+    title: "An Outdoor Gathering",
+    caption: "Students gather outside the school building.",
+    category: "Campus",
+    layout: "landscape",
+    width: 1280,
+    height: 964,
+  },
+] as const satisfies readonly Pick<GalleryMediaItem, "slug" | "title" | "caption" | "category" | "layout" | "width" | "height">[];
+
+export const curatedGallery: readonly GalleryMediaItem[] = curatedPhotos.map((photo, index) => {
+  const src = `/images/gallery/${photo.slug}.webp`;
+  return {
+    ...photo,
+    id: photo.slug,
+    alt: photo.caption,
+    src,
+    thumbnailSrc: src,
+    mediaType: "image",
+    featured: index === 0,
+    order: index + 1,
+    captureDate: null,
+    visibility: "public",
+    status: "published",
+    isPlaceholder: false,
+  };
+});
+
 /** School-supplied photographs selected for the public gallery. */
 export const gallerySeed: readonly GalleryMediaItem[] = [
   {
