@@ -36,7 +36,7 @@ html:not([data-vv-language="hi"]):not(:lang(hi)) main h2.font-display {
 }
 
 /* Keep the navigation readable over both light and dark hero artwork. */
-body:has(.internal-page-hero) .site-header {
+body:has(.internal-page-hero, .content-page-hero, .content-detail-hero) .site-header {
   background-color: #faf7f1;
   border-bottom-color: rgb(24 28 68 / 10%);
 }
@@ -84,7 +84,8 @@ html:is(:lang(hi),[data-vv-language="hi"]) main .internal-page-hero-title {
   .site-header > div { padding-inline: clamp(.75rem,4vw,1.25rem); }
   .site-header a:has(img) { gap: .45rem; }
   .site-header { padding-block: .75rem; }
-  main .internal-page-hero { padding-top: 2rem; }
+  main :is(.internal-page-hero,.content-page-hero) { padding-top: 2.25rem !important; padding-bottom: 2.5rem; }
+  main .content-page-hero h1 { font-size: clamp(2rem, 10vw, 3.75rem) !important; text-wrap: balance; }
   main .internal-page-hero-title { font-size: clamp(2rem,9vw,3.25rem) !important; }
   .mobile-action-bar { grid-template-columns: repeat(3,minmax(0,1fr)); }
   .mobile-action-bar > font { display: contents; }
@@ -92,4 +93,12 @@ html:is(:lang(hi),[data-vv-language="hi"]) main .internal-page-hero-title {
   .mobile-action-bar a { line-height: 1.3; letter-spacing: 0; }
   body:has(.mobile-action-bar) .floating-whatsapp { display: none; }
   html { scroll-padding-top: 5.5rem; scroll-padding-bottom: 4.5rem; }
+}
+
+html:is(:lang(hi),[data-vv-language="hi"]) main :is(.content-page-hero h1, h2, h3) {
+  letter-spacing: normal !important;
+  line-height: 1.32 !important;
+}
+@media (min-width:48rem) and (max-width:63.99rem) {
+  main .content-page-hero { padding-top: 8rem; padding-bottom: 3.5rem; }
 }
