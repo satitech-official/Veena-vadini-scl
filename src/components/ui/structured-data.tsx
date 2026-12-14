@@ -34,6 +34,8 @@ export function SchoolStructuredData({ settings }: { settings: PublicSchoolSetti
         address: {
           "@type": "PostalAddress",
           streetAddress: settings.address.formatted,
+          addressLocality: "Padhar, Betul",
+          addressRegion: "Madhya Pradesh",
           addressCountry: "IN",
         },
         sameAs: [settings.social.instagram.href, ...(settings.social.facebook ? [settings.social.facebook] : [])],

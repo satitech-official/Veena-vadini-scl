@@ -16,6 +16,7 @@ import { getPublicSchoolSettings } from "@/lib/settings/settings-repository";
 import { getCmsText } from "@/lib/settings/cms-content";
 
 import "./globals.css";
+import "./public-layout.css";
 
 const displayFont = Cormorant_Garamond({
   variable: "--font-vv-display",

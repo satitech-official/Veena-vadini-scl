@@ -1,0 +1,36 @@
+/* Public editorial layout. Keep logos and uncropped gallery originals intact. */
+main:has(.internal-page-hero, .hero-title) :is(h1,h2,h3) {
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+main :is(.internal-page-hero-grid,.faculty-profile-grid,.gallery-preview-collage,.downloads-list) > * {
+  min-inline-size: 0;
+}
+main :is(.internal-page-hero-media,.gallery-preview-frame,.faculty-profile-card) img.object-cover {
+  display: block;
+  object-fit: cover;
+  object-position: center 35%;
+}
+html[data-vv-language="hi"] main :is(.hero-title,.internal-page-hero-title,h2.font-display,h3.font-display) {
+  line-height: 1.28 !important;
+  letter-spacing: normal !important;
+  padding-block: .06em;
+}
+html:not([data-vv-language="hi"]) main h2.font-display {
+  line-height: 1.04 !important;
+}
+@media (max-width: 40rem) {
+  main :is(.internal-page-hero-grid,.faculty-profile-grid) {
+    grid-template-columns: minmax(0,1fr);
+  }
+  main :is(.internal-page-hero-media,.gallery-preview-frame) {
+    max-inline-size: 100%;
+    margin-inline: auto;
+  }
+  main:has(.internal-page-hero,.hero-title) h2.font-display {
+    font-size: clamp(1.85rem, 9vw, 3rem) !important;
+  }
+  main :is(.internal-page-hero-facts,.downloads-list,.faculty-profile-card) :is(a,p,dd) {
+    overflow-wrap: anywhere;
+  }
+}

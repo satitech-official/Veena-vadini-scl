@@ -8,7 +8,7 @@ export const defaultSiteDescription =
 export const ogImagePath = "/social-card";
 
 function resolveConfiguredSiteUrl(): URL | null {
-  const configuredUrl = process.env.NEXT_PUBLIC_SITE_URL?.trim();
+  const configuredUrl = process.env.NEXT_PUBLIC_SITE_URL?.trim() || "https://www.veenavadinipublicschool.com";
 
   if (!configuredUrl) {
     return null;
@@ -44,7 +44,7 @@ export function createPageMetadata({
 }: PageMetadataOptions): Metadata {
   const canonicalUrl = getAbsoluteSiteUrl(pathname);
   const imageUrl = getAbsoluteSiteUrl(ogImagePath);
-  const pageTitle = pathname === "/" ? title : `${title} | ${schoolConfig.name}`;
+  const pageTitle = pathname === "/" ? title : `${title} | ${schoolConfig.name}, Padhar`;
 
   return {
     title: pageTitle,
