@@ -1,6 +1,14 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  async redirects() {
+    return [{
+      source: "/:path*",
+      has: [{ type: "host" as const, value: "[^.]+[.]vercel[.]app" }],
+      destination: "https://www.veenavadinipublicschool.com/:path*",
+      permanent: true,
+    }];
+  },
   images: {
     // CMS image records are rendered with short-lived signed URLs from the
     // project's private Supabase Storage buckets. The path is intentionally

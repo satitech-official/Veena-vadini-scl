@@ -23,58 +23,21 @@ declare global {
 
 const SCRIPT_ID = "vv-google-translate-script";
 const ELEMENT_ID = "google_translate_element";
-const STORAGE_KEY = "vvps-language";
 const CHANGE_EVENT = "vvps-language-change";
+// Preserve a deliberate selection during client-side navigation only.
+let selected: Language = "en";
+let retry: number | undefined;
 
-function getSavedLanguage(): Language {
-  return localStorage.getItem(STORAGE_KEY) === "hi" ? "hi" : "en";
-}
-
-function setDocumentLanguage(language: Language) {
-  document.documentElement.lang = language === "hi" ? "hi" : "en";
-  document.documentElement.dataset.vvLanguage = language;
-}
-
-function setGoogleTranslateCookie(language: Language) {
-  const value = language === "hi" ? "/en/hi" : "/en/en";
-  const maxAge = 60 * 60 * 24 * 365;
-
-  document.cookie = `googtrans=${value};path=/;max-age=${maxAge};SameSite=Lax`;
-
-  const hostname = window.location.hostname;
-  if (hostname.includes(".")) {
-    document.cookie = `googtrans=${value};path=/;domain=.${hostname};max-age=${maxAge};SameSite=Lax`;
+function clearTranslationCookie() {
+  const host = location.hostname;
+  for (const scope of ["", ";domain=" + host, ";domain=" + host.replace(/^www[.]/, "")]) {
+    document.cookie = "googtrans=;path=/;max-age=0;SameSite=Lax" + scope;
   }
 }
 
-function applyGoogleLanguage(language: Language) {
-  const select = document.querySelector<HTMLSelectElement>(".goog-te-combo");
-  if (!select) return false;
-
-  if (select.value !== language) {
-    select.value = language;
-    select.dispatchEvent(new Event("change", { bubbles: true }));
-  }
-
-  return true;
-}
-
-function enforceLanguage(language: Language) {
-  setDocumentLanguage(language);
-  setGoogleTranslateCookie(language);
-
-  if (language === "en") {
-    applyGoogleLanguage("en");
-    return;
-  }
-
-  const delays = [0, 180, 500, 1100];
-  delays.forEach((delay) => {
-    window.setTimeout(() => {
-      setDocumentLanguage("hi");
-      applyGoogleLanguage("hi");
-    }, delay);
-  });
+function syncDocument() {
+  document.documentElement.lang = selected;
+  document.documentElement.dataset.vvLanguage = selected;
 }
 
 function ensureTranslateMount() {
@@ -108,8 +71,40 @@ function initialiseGoogleTranslator() {
   }
 
   window.__vvTranslatorBootstrapped = true;
-  enforceLanguage(getSavedLanguage());
   return true;
+}
+
+function requestHindi() {
+  window.clearTimeout(retry);
+  let attempts = 0;
+  const apply = () => {
+    if (selected !== "hi") return;
+    initialiseGoogleTranslator();
+    const select = document.querySelector<HTMLSelectElement>(".goog-te-combo");
+    if (select && Array.from(select.options).some(option => option.value === "hi")) {
+      select.value = "hi";
+      select.dispatchEvent(new Event("change", { bubbles: true }));
+      return;
+    }
+    if (++attempts < 60) retry = window.setTimeout(apply, 150);
+    else {
+      document.getElementById(SCRIPT_ID)?.remove();
+      selected = "en";
+      clearTranslationCookie();
+      syncDocument();
+      window.dispatchEvent(new CustomEvent(CHANGE_EVENT, { detail: selected }));
+      window.alert("Hindi translation could not load. Please try again.");
+    }
+  };
+  window.googleTranslateElementInit = initialiseGoogleTranslator;
+  if (!window.google?.translate?.TranslateElement && !document.getElementById(SCRIPT_ID)) {
+    const script = document.createElement("script");
+    script.id = SCRIPT_ID;
+    script.src = "https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit";
+    script.async = true;
+    document.head.appendChild(script);
+  }
+  apply();
 }
 
 export function LanguageToggle({ mobile = false }: { mobile?: boolean }) {
@@ -117,67 +112,33 @@ export function LanguageToggle({ mobile = false }: { mobile?: boolean }) {
   const [language, setLanguage] = useState<Language>("en");
 
   useEffect(() => {
-    const syncFromStorage = () => {
-      const saved = getSavedLanguage();
-      setLanguage(saved);
-      setDocumentLanguage(saved);
-      setGoogleTranslateCookie(saved);
-      return saved;
-    };
-
-    const saved = syncFromStorage();
-    ensureTranslateMount();
-
-    const handleLanguageChange = (event: Event) => {
-      const next = (event as CustomEvent<Language>).detail;
-      if (next !== "en" && next !== "hi") return;
-      setLanguage(next);
-      enforceLanguage(next);
-    };
-
-    window.addEventListener(CHANGE_EVENT, handleLanguageChange);
-
-    window.googleTranslateElementInit = () => {
-      initialiseGoogleTranslator();
-    };
-
-    if (window.google?.translate?.TranslateElement) {
-      initialiseGoogleTranslator();
-    } else {
-      if (!document.getElementById(SCRIPT_ID)) {
-        const script = document.createElement("script");
-        script.id = SCRIPT_ID;
-        script.src =
-          "https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit";
-        script.async = true;
-        document.head.appendChild(script);
-      }
-
-      let attempts = 0;
-      const waitForGoogle = window.setInterval(() => {
-        attempts += 1;
-        if (initialiseGoogleTranslator() || attempts >= 12) {
-          window.clearInterval(waitForGoogle);
-        }
-      }, 200);
-
-      window.setTimeout(() => window.clearInterval(waitForGoogle), 2600);
-    }
-
-    enforceLanguage(saved);
-
+    const sync = () => setLanguage(selected);
+    window.addEventListener(CHANGE_EVENT, sync);
+    syncDocument();
+    if (selected === "en") clearTranslationCookie();
+    const id = window.requestAnimationFrame(sync);
     return () => {
-      window.removeEventListener(CHANGE_EVENT, handleLanguageChange);
+      window.cancelAnimationFrame(id);
+      window.removeEventListener(CHANGE_EVENT, sync);
     };
   }, [pathname]);
 
-  const switchLanguage = useCallback((nextLanguage: Language) => {
-    localStorage.setItem(STORAGE_KEY, nextLanguage);
-    setLanguage(nextLanguage);
-    enforceLanguage(nextLanguage);
-    window.dispatchEvent(
-      new CustomEvent<Language>(CHANGE_EVENT, { detail: nextLanguage }),
-    );
+  const switchLanguage = useCallback((next: Language) => {
+    selected = next;
+    window.clearTimeout(retry);
+    clearTranslationCookie();
+    syncDocument();
+    window.dispatchEvent(new CustomEvent(CHANGE_EVENT, { detail: next }));
+    if (next === "hi") requestHindi();
+    else {
+      const select = document.querySelector<HTMLSelectElement>(".goog-te-combo");
+      if (select && Array.from(select.options).some(option => option.value === "en")) {
+        select.value = "en";
+        select.dispatchEvent(new Event("change", { bubbles: true }));
+      } else if (document.querySelector(".translated-ltr, .translated-rtl, main font")) {
+        window.location.reload();
+      }
+    }
   }, []);
 
   const nextLanguage: Language = language === "en" ? "hi" : "en";

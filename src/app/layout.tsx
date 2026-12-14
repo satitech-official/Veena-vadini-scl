@@ -105,6 +105,7 @@ export default async function RootLayout({
       lang="en"
       className={`${displayFont.variable} ${sansFont.variable} ${hindiDisplayFont.variable} ${hindiSansFont.variable} h-full antialiased`}
       >
+      <head><meta name="google" content="notranslate" /></head>
       <body className="flex min-h-full flex-col">
         <SchoolStructuredData settings={settings} />
         <PublicSchoolSettingsProvider settings={settings}>

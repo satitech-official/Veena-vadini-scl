@@ -102,3 +102,14 @@ html:is(:lang(hi),[data-vv-language="hi"]) main :is(.content-page-hero h1, h2, h
 @media (min-width:48rem) and (max-width:63.99rem) {
   main .content-page-hero { padding-top: 8rem; padding-bottom: 3.5rem; }
 }
+
+/* Reserve the fixed action bar once, inside the footer background. */
+body:has(.site-footer) { padding-bottom: 0 !important; }
+body .site-footer { margin-bottom: 0 !important; }
+@media (max-width: 47.99rem) {
+  body .site-footer { padding-bottom: calc(3.75rem + 1px + env(safe-area-inset-bottom)); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html[data-vv-language="hi"] main { animation: vv-language-in 240ms ease-out; }
+  @keyframes vv-language-in { from { opacity: .82; } to { opacity: 1; } }
+}
