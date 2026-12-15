@@ -18,13 +18,23 @@ function visiblePublished<T extends { order: number; status: string; visibility:
     .toSorted((left, right) => left.order - right.order);
 }
 
+function withCuratedPhotos(items: readonly GalleryMediaItem[]) {
+  const seen = new Set<string>();
+  return [...curatedGallery, ...items].filter(({ src }) => {
+    if (!src) return true;
+    if (seen.has(src)) return false;
+    seen.add(src);
+    return true;
+  });
+}
+
 /**
  * Local development implementation. A future Supabase repository can implement
  * this same contract so pages and gallery components remain unchanged.
  */
 class LocalGalleryRepository implements GalleryRepository {
   async getGalleryItems() {
-    return [...curatedGallery, ...visiblePublished(gallerySeed)];
+    return withCuratedPhotos(visiblePublished(gallerySeed));
   }
 
   async getGalleryItemsByCategory(category: GalleryCategory) {
@@ -76,7 +86,7 @@ export async function getGalleryContentResult(): Promise<PublicContentResult<{ i
   if (isSupabaseConfigured()) {
     const result = await getSupabaseGalleryResult();
     return {
-      records: { items: [...curatedGallery, ...result.data.items], videos: result.data.videos },
+      records: { items: withCuratedPhotos(result.data.items), videos: result.data.videos },
       hasLoadError: result.hasError,
     };
   }

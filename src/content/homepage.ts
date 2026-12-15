@@ -53,8 +53,8 @@ export const placeholderMedia = {
     label: "Creative activity moment",
     category: "Activities",
     description: "Students taking part in a hands-on school activity.",
-    asset: "/images/gallery/rakhi-craft.webp",
-    alt: "Students display their handmade rakhis.",
+    asset: "/images/gallery/student-artwork.webp",
+    alt: "Students hold up their colourful artwork.",
     objectPosition: "center",
   },
   studentLife: {
